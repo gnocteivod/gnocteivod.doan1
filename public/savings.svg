@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 340 232" fill="none">
+ <defs>
+ <linearGradient id="gold" x2=".9" y2=".42"><stop stop-color="#fff9ba"/><stop offset=".25" stop-color="#ffe985"/><stop offset=".66" stop-color="#ffbd34"/><stop offset="1" stop-color="#f69115"/></linearGradient>
+ <linearGradient id="rim"><stop stop-color="#ff9a16"/><stop offset=".08" stop-color="#ffd647"/><stop offset=".26" stop-color="#fff286"/><stop offset=".42" stop-color="#ffcf3b"/><stop offset=".73" stop-color="#f29008"/><stop offset=".86" stop-color="#ffd539"/><stop offset="1" stop-color="#eb7d06"/></linearGradient>
+ <linearGradient id="edge" x2=".5" y2="1"><stop stop-color="#ffe6d5"/><stop offset=".36" stop-color="white"/><stop offset="1" stop-color="#ffae2a"/></linearGradient>
+ <radialGradient id="body" cx=".33" cy=".22" r=".83"><stop stop-color="white"/><stop offset=".43" stop-color="#fffaff"/><stop offset=".72" stop-color="#d8e3ff"/><stop offset=".91" stop-color="#94aeff"/><stop offset="1" stop-color="#6282ed"/></radialGradient>
+ <radialGradient id="ear" cx=".22" cy=".15" r=".99"><stop stop-color="white"/><stop offset=".52" stop-color="#e2edff"/><stop offset="1" stop-color="#84a6f7"/></radialGradient>
+ <radialGradient id="rose" cx=".4" cy=".15" r="1"><stop stop-color="#fff9fa"/><stop offset=".3" stop-color="#ffc4d8"/><stop offset=".83" stop-color="#ee76aa"/><stop offset="1" stop-color="#ca508d"/></radialGradient>
+ <radialGradient id="foot" cx=".28" cy=".82" r=".9"><stop stop-color="#f1faff"/><stop offset=".62" stop-color="#abc4ff"/><stop offset="1" stop-color="#5074dc"/></radialGradient>
+ <linearGradient id="eye" x2=".1" y2="1"><stop stop-color="#22225f"/><stop offset="1" stop-color="#3c4eac"/></linearGradient>
+ <radialGradient id="shadow"><stop stop-color="#04177d" stop-opacity=".78"/><stop offset="1" stop-color="#0819a7" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shine"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ <g id="token">
+ <path d="M-29 0v8a29 9 0 0 0 58 0V0Z" fill="url(#rim)" stroke="#db740e" stroke-width=".7"/>
+ <path d="M-28 3q28 14 56 0" stroke="#fb9314" opacity=".45"/>
+ <ellipse rx="29" ry="9" fill="url(#gold)" stroke="url(#edge)" stroke-width="1.4"/>
+ <ellipse rx="23" ry="6.3" stroke="#f99515" stroke-width="1"/>
+ <path d="M-23 1q9 8 43 2" stroke="#fff18a" stroke-linecap="round"/>
+ </g>
+ <g id="stack"><use xlink:href="#token"/><use xlink:href="#token" transform="translate(-1 -10)"/><use xlink:href="#token" transform="translate(1 -20)"/><use xlink:href="#token" transform="translate(0 -30)"/></g>
+ <path id="glint" fill="#fff" d="M0-11C1-2 2-1 9 0 2 1 1 2 0 11-1 2-2 1-9 0-2-1-1-2 0-11Z"/>
+ <g id="coin">
+ <circle cx="4" cy="3" r="25.5" fill="url(#rim)" stroke="#fcb22e" stroke-width=".7"/>
+ <circle r="25" fill="url(#gold)" stroke="url(#edge)" stroke-width="2"/>
+ <circle r="20.7" fill="#eb900d" stroke="#ffec82" stroke-width="1"/>
+ <circle cx="1" cy="1.3" r="19.7" fill="url(#gold)"/>
+ <path id="dong" d="M6 7V-10M9-7H0M6 1a6 6 0 1 0 0 .05M-7 12H6" stroke="#e28918" stroke-width="3.6" stroke-linecap="round"/>
+ <path d="M6 7V-10M9-7H0M6 1a6 6 0 1 0 0 .05M-7 12H6" transform="translate(-.9 -1.3)" stroke="#fff5a2" stroke-width="3.6" stroke-linecap="round"/>
+ </g>
+ </defs>
+ <ellipse cx="191" cy="197" rx="141" ry="23" fill="url(#shadow)"/>
+ <use xlink:href="#stack" transform="translate(260 171) scale(.82)"/>
+ <use xlink:href="#stack" transform="translate(260 139) scale(.82)"/>
+ <path d="M228 117c26 3 41-24 26-26-14-2-9 25 10 13q5-4 6-10" stroke="#99b3fb" stroke-width="7" stroke-linecap="round"/>
+ <path d="M235 115c21-1 33-23 19-25-14-2-9 25 10 13q5-4 6-10" stroke="#fff" stroke-width="3.7" stroke-linecap="round"/>
+ <path d="M145 172l-3 18c0 10 21 11 24 0l7-18m44-8-3 16c0 10 20 11 22-1l-4-23" fill="#7695ed"/>
+ <path d="M119 169l2 20c2 13 27 10 28 0l4-15m44 1 1 16c1 14 25 12 26-1l2-32" fill="url(#foot)"/>
+ <path d="M104 100q-9-29 0-35c12-8 34 10 39 25" fill="url(#ear)"/>
+ <path d="M117 82q-5-11-12-12-3 5 1 20" fill="url(#rose)"/>
+ <path d="M88 130C87 94 118 70 166 69c49-2 85 21 85 63 0 38-32 61-82 61-53 0-80-28-81-63Z" fill="url(#body)"/>
+ <path d="M206 82c44 14 51 73 9 96" stroke="#bceaff" stroke-opacity=".53" stroke-width="2.5" stroke-linecap="round"/>
+ <ellipse cx="164" cy="80" rx="26" ry="5" fill="#b2c2ee"/>
+ <ellipse cx="164" cy="81" rx="24" ry="3.3" fill="url(#eye)"/>
+ <ellipse cx="175" cy="98" rx="32" ry="13" fill="url(#shine)" opacity=".68"/>
+ <path d="M150 109c5-15 23-29 36-27 8 2 6 24-1 38-4 6-15 5-35-11" fill="url(#ear)"/>
+ <path d="M156 108q12-17 28-21c3 7-1 23-6 30-10 1-12-5-22-9" fill="url(#rose)"/>
+ <ellipse cx="104" cy="121" rx="4" ry="6.4" fill="url(#eye)"/>
+ <ellipse cx="144" cy="123" rx="5" ry="7.5" fill="url(#eye)"/>
+ <circle cx="103" cy="119" r="1.4" fill="white"/><circle cx="143" cy="120.5" r="1.8" fill="white"/>
+ <ellipse cx="155" cy="138" rx="10" ry="5.5" fill="#ffb5c9" opacity=".76"/>
+ <path d="M104 127c18 0 26 5 26 17 0 13-15 19-25 18" fill="#ef8eb2"/>
+ <ellipse cx="103" cy="144" rx="20" ry="17.8" fill="url(#rose)"/>
+ <ellipse cx="96" cy="144" rx="3.2" ry="5.8" fill="#ba487d"/><ellipse cx="109" cy="143" rx="3.5" ry="5.8" fill="#ba487d"/>
+ <path d="M129 159q6 3 11-3" stroke="#5864b9" stroke-width="2.4" stroke-linecap="round"/>
+ <use xlink:href="#coin" transform="translate(163 40) rotate(14) scale(.91 1)"/>
+ <use xlink:href="#stack" transform="translate(246 189) scale(.96)"/>
+ <use xlink:href="#token" transform="translate(290 190) scale(.84)"/>
+ <use xlink:href="#token" transform="translate(287 181) scale(.84)"/>
+ <use xlink:href="#token" transform="translate(86 194) scale(.92)"/>
+ <use xlink:href="#token" transform="translate(89 185) scale(.92)"/>
+ <use xlink:href="#coin" transform="translate(65 162) rotate(-19) scale(.86 .9)"/>
+ <use xlink:href="#glint" x="83" y="61"/><use xlink:href="#glint" transform="translate(237 47) scale(1.1)"/>
+ <use xlink:href="#glint" transform="translate(299 99) scale(.72)"/><use xlink:href="#glint" transform="translate(43 113) scale(.6)"/>
+ <use xlink:href="#glint" transform="translate(143 24) scale(.56)"/>
+ <use xlink:href="#glint" transform="translate(226 153) scale(.55)"/>
+ <circle cx="109" cy="34" r="2.2" fill="#87ceff"/><circle cx="288" cy="58" r="3" fill="#87ceff"/>
+</svg>
