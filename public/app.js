@@ -292,13 +292,44 @@ function validAll(scope){
  el.setCustomValidity('Nhập từ '+fmt(+el.dataset.min)+' đến '+fmt(+el.dataset.max)+(el.step==='0.01'?', tối đa 2 chữ số thập phân.':', dùng số nguyên.'));el.reportValidity();return false;}
  return true
 }
-document.addEventListener('focusout',e=>{const el=e.target;if(el.matches('input[data-min]')&&!el.closest('dialog')&&!validate(el)){el.value=el.id in p?p[el.id]:shock[el.id];if(el.dataset.money!==undefined)el.value=fmt(+el.value);el.closest('.input').classList.remove('invalid');el.setCustomValidity('');message('Đã giữ giá trị trước. Vui lòng nhập từ '+fmt(+el.dataset.min)+' đến '+fmt(+el.dataset.max)+'.')}});
+// Keep native cursor, deletion and undo while editing. Group only on blur.
+function editMoney(el){
+ const raw=el.value,digits=raw.replace(/\D/g,'');
+ if(raw===digits)return;
+ const offset=i=>raw.slice(0,i).replace(/\D/g,'').length;
+ const start=offset(el.selectionStart),end=offset(el.selectionEnd);
+ el.value=digits;
+ el.setSelectionRange(start,end);
+}
+document.addEventListener('focusin',e=>{
+ if(e.target.matches('input[data-money]'))editMoney(e.target);
+});
+document.addEventListener('focusout',e=>{
+ const el=e.target;
+ if(!el.matches('input[data-min]'))return;
+ if(el.hasAttribute('data-money')){
+  if(!el.value && +el.dataset.min===0){el.value='0';inputUpdate(el)}
+  if(validate(el)){el.value=fmt(num(el));return}
+ }
+ if(el.closest('dialog')||validate(el))return;
+ const v=el.id in p?p[el.id]:shock[el.id];
+ el.value=el.hasAttribute('data-money')?fmt(v):v;
+ el.closest('.input').classList.remove('invalid');
+ el.setCustomValidity('');
+ message('Đã giữ giá trị trước. Vui lòng nhập từ '+fmt(+el.dataset.min)+' đến '+fmt(+el.dataset.max)+'.');
+});
 function inputUpdate(el){
  if(el.hasAttribute('data-money')){
-  const n=el.value.slice(0,el.selectionStart).replace(/\D/g,'').length;
-  const digits=el.value.replace(/\D/g,'').slice(0,15);
-  el.value=digits?fmt(+digits):'';
-  let pos=0,count=0;while(pos<el.value.length&&count<n){if(/\d/.test(el.value[pos]))count++;pos++}el.setSelectionRange(pos,pos);
+  editMoney(el);
+  if(!el.value && +el.dataset.min===0){
+   el.setCustomValidity('');
+   el.closest('.input').classList.remove('invalid');
+   if(!el.closest('dialog')){
+    (el.id in p?p:shock)[el.id]=0;
+    update();
+   }
+   return;
+  }
  }
  if(el.hasAttribute('data-min')){
   el.setCustomValidity('');el.closest('.input').classList.toggle('invalid',!validate(el));
@@ -313,7 +344,11 @@ function inputUpdate(el){
   update();
  }
 }
+document.addEventListener('compositionend',e=>{
+ if(e.target.matches('input[data-money]'))inputUpdate(e.target);
+});
 document.addEventListener('input',e=>{
+ if(e.isComposing && e.target.matches('input[data-money]'))return;
  const el=e.target;
  if(el.dataset.range){$('#n').value=el.value;inputUpdate($('#n'));return}
  if(el.id==='name'){p.name=el.value;return}
