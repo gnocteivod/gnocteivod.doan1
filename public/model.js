@@ -23,8 +23,16 @@ function incomeAt(p,t) {
   const row=p.periods.find(o=>o.from<=t&&o.to>=t);
   return row?row.income+row.extra:p.income;
 }
+// The deadline determines the minimum. Cash flow limits what can actually be set aside.
+function minimumPayment(p){
+  return Math.max(0, Math.ceil(required(p)-1e-7));
+}
+function allowance(p,income,minimum){
+  const left=income-p.rent-p.spend;
+  return {left, suggested:Math.min(minimum,Math.max(0,left))};
+}
 function simulate(p,shock=null,delta=0) {
-  const r=monthly(p);
+  const r=monthly(p), minimum=minimumPayment(p);
   let b=p.initial, fund=p.reserve, rate=p.rate, prev=p.income, hit=b>=p.goal?0:null, over=0,short=0,negative=0;
   const rows=[{t:0,b,fund,goal:p.goal,real:b,interest:0,net:0,draw:0,income:0,cost:0}];
   for(let t=1;t<=maxMonths;t++) {
@@ -37,8 +45,8 @@ function simulate(p,shock=null,delta=0) {
     const income=base-reduction;
     if(p.mode==='step'&&income>prev)rate=Math.min(rate+p.step,p.cap);
     prev=income;
-    const available=income-p.rent-p.spend;
-    let planned=p.mode==='fixed'?p.pay-reduction:p.mode==='budget'?available:income*rate/100;
+    const {left:available,suggested}=allowance(p,income,minimum);
+    let planned=p.mode==='auto'?suggested:p.mode==='fixed'?p.pay-reduction:p.mode==='budget'?available:income*rate/100;
     planned+=delta;
     const net=planned-cost+draw, interest=Math.max(b,0)*r;
     b+=interest+net;
@@ -48,7 +56,7 @@ function simulate(p,shock=null,delta=0) {
       if(planned>available+0.000001)short++;
       if(b<0)negative++;
     }
-    rows.push({t,b,goal,real:b/inflate(p,t),income,interest,draw,cost,net,fund,rate});
+    rows.push({t,b,goal,real:b/inflate(p,t),income,interest,draw,cost,net,fund,rate,available,suggested});
     if(hit===null&&b>=goal-1e-6)hit=t;
     if(t>=p.n&&hit!==null)break;
   }
@@ -88,6 +96,17 @@ function tests(){
   check('Đã đủ vốn',required({...p,initial:12e6}),0);
   check('Không gửi thêm',simulate({...p,pay:0}).hit===null?1:0,1,'đúng');
   check('Dùng quỹ riêng',simulate({...p,reserve:4e5},shock).end.b,9400000);
+  const demo={...preset(5),mode:'auto',income:5e6,rent:2e6,spend:18e5};
+  check('Gợi ý · 12 triệu trong 10 tháng',minimumPayment(demo),1200000);
+  check('Gợi ý · gửi vừa đủ khi dư tiền',simulate({...demo,income:7e6}).rows[1].net,1200000);
+  check('Gợi ý · trừ hai khoản chi',simulate({...demo,income:45e5}).end.b,7e6);
+  check('Gợi ý · lùi hạn khi thiếu ngân sách',simulate({...demo,rent:25e5}).hit,18,'tháng');
+  check('Gợi ý · không gửi khi chi vượt thu',simulate({...demo,spend:4e6}).rows[1].net,0);
+  check('Gợi ý · đã đủ tiền',simulate({...demo,initial:12e6}).rows[1].net,0);
+  check('Gợi ý · làm tròn lên',minimumPayment({...demo,n:7}),1714286);
+  check('Gợi ý · lương giảm trong hai tháng',simulate({...demo,periods:[{from:2,to:3,income:4e6,extra:1e5}]}).end.b,10200000);
+  check('Gợi ý · mất 20% thu nhập tháng 4 và 5',simulate(demo,{...shock,kind:'income'}).end.b,1e7);
+  check('Gợi ý · lãi 6% một năm',minimumPayment(q),Math.ceil((12e6-1e6*1.005**12)*.005/(1.005**12-1)));
   const grid=[];
   for(const goal of [3e6,5e6,8e6,12e6,20e6])for(const initial of [0,5e5,2e6])for(const pay of [2e5,5e5,7e5,1e6,15e5])for(const interest of [0,2,4,6,8]){
     const r=interest/1200, expected=Math.ceil((r?Math.log((goal*r+pay)/(initial*r+pay))/Math.log(1+r):(goal-initial)/pay)-1e-9);
