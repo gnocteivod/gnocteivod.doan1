@@ -125,7 +125,12 @@ function showBudget(s){
   step:'Mức gửi tăng theo tỷ lệ đã đặt khi thu nhập tăng.'
  })[p.mode];
 }
+function fitShock(){
+ shock.from=Math.min(shock.from,p.n);
+ shock.length=Math.min(shock.length,p.n-shock.from+1);
+}
 function shockForm(){
+ fitShock();
  return `<section class="card form">${head('shock','Tình huống giả định')}
  <div class="hint">${icon(p.icon)}<b>${esc(p.name)}</b>${button('editplan','Sửa','edit','text')}</div>
  <div class="field"><label for="kind">Điều gì xảy ra?</label>${select('kind',[['expense','Chi đột xuất'],['income','Giảm thu nhập'],['both','Cả hai tình huống']],shock.kind)}</div>
@@ -241,8 +246,12 @@ function compare(s,base){
 let latest;
 function update(){
  if(p.n<1||!$('#results'))return;
- shock.from=Math.min(shock.from,p.n);shock.length=Math.min(shock.length,p.n-shock.from+1);
- if($('#length')){$('#length').max=$('#length').dataset.max=p.n-shock.from+1;$('#length').value=shock.length}
+ if(page==='shock')fitShock();
+ const lengthField=$('#length');
+ if(lengthField){
+  lengthField.max=lengthField.dataset.max=p.n-shock.from+1;
+  if(lengthField!==document.activeElement)lengthField.value=shock.length;
+ }
 
  if($('#assumptions'))$('#assumptions').textContent='Lãi suất '+fmt(p.interest,2)+'%/năm · Lạm phát '+fmt(p.inflation,2)+'%/năm';
  if(!p.inflation)real=false;
@@ -288,9 +297,12 @@ function download(name,rows){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 function help(){
- modal('Hướng dẫn SmartSave',`<h3>Lập kế hoạch</h3><p>Chọn một hồ sơ mẫu rồi sửa số tiền, thời hạn và mức gửi. Thử mục tiêu 12 triệu trong 10 tháng, vốn và lãi bằng 0. Nếu gửi 700.000 ₫/tháng, bạn cần 18 tháng. Để kịp hạn, hãy gửi 1.200.000 ₫/tháng.</p>
+ modal('Hướng dẫn SmartSave · 1.5',`<h3>Lập kế hoạch</h3><p>Chọn một hồ sơ mẫu rồi sửa số tiền, thời hạn và mức gửi. Thử mục tiêu 12 triệu trong 10 tháng, vốn và lãi bằng 0. Nếu gửi 700.000 ₫/tháng, bạn cần 18 tháng. Để kịp hạn, hãy gửi 1.200.000 ₫/tháng.</p>
  ${button('demo','Dùng ví dụ 12 triệu','laptop','secondary')}
- <p>Trong <b>Ngân sách tháng</b>, nhập thu nhập thực nhận, chi cố định (tiền trọ, học phí) và chi biến đổi (ăn uống, đi lại). Ô tiền để trống được tính là 0. Chọn <b>Lịch thu nhập</b> nếu có thu nhập thay đổi hoặc làm thêm.</p><p>Ở chế độ tự động, khoản gửi không vượt quá phần dư và mức tối thiểu cần thiết. Tự sửa khoản gửi để thử mức cố định. Chọn <b>Dùng gợi ý</b> để bật lại tự động. Mở <b>Tùy chỉnh nâng cao</b> để đặt lạm phát và quỹ khẩn cấp. T0 là thời điểm bắt đầu. Chạm vào đồ thị hoặc mở bảng để xem chi tiết.</p>
+ <p>Trong <b>Ngân sách tháng</b>, nhập thu nhập thực nhận, chi cố định (tiền trọ, học phí) và chi biến đổi (ăn uống, đi lại). Xóa hết một ô số để đưa về mức thấp nhất. Ô tiền và tỷ lệ về 0, ô tháng về 1. Bạn gõ số mới ngay sau khi xóa. Chọn <b>Lịch thu nhập</b> nếu có thu nhập thay đổi hoặc làm thêm.</p><p>Ở chế độ tự động, khoản gửi không vượt quá phần dư và mức tối thiểu cần thiết. Tự sửa khoản gửi để thử mức cố định. Chọn <b>Dùng gợi ý</b> để bật lại tự động. Mở <b>Tùy chỉnh nâng cao</b> để đặt lạm phát và quỹ khẩn cấp. T0 là thời điểm bắt đầu. Chạm vào đồ thị hoặc mở bảng để xem chi tiết.</p>
+ <h3>Vì sao thời hạn từ 1 đến ${maxMonths} tháng?</h3>
+ <p>Tháng 0 là thời điểm bắt đầu. Khoản gửi đầu tiên vào cuối tháng 1. Khi lãi suất bằng 0, mức gửi đều bằng phần tiền còn thiếu chia cho số tháng nên thời hạn phải lớn hơn 0. Nếu đã đủ tiền, kết quả có thể báo đạt ngay từ tháng 0.</p>
+ <p>Thanh trượt ban đầu trải từ 1 đến 36 tháng. Bạn có thể gõ kỳ hạn dài hơn trực tiếp. Mô phỏng dừng ở tháng ${maxMonths} (50 năm) để giới hạn thời gian tìm kiếm khi mục tiêu chưa đạt. Đây là giới hạn kỹ thuật của công cụ.</p>
  <h3>Thử bất ngờ</h3><p>Chọn chi bất ngờ, giảm thu nhập hoặc cả hai. Mô phỏng không làm thay đổi sổ nạp, rút thực tế.</p>
  <h3>Mục tiêu của tôi</h3><p>Lưu một kế hoạch để theo dõi. Ghi từng lần nạp, rút, kể cả lãi thực nhận nếu có. Dữ liệu chỉ lưu trên trình duyệt này. Xóa dữ liệu trang hoặc dùng cửa sổ riêng tư có thể làm mất bản lưu.</p>
  <details><summary>Vì sao có các tính năng này? ${icon('down')}</summary><p>Trong 558 phản hồi của báo cáo v7, 72,8% đánh giá cao việc dùng trên điện thoại, 69,2% cần nhập nhanh, 68,6% cần biểu đồ số dư và 61,6% muốn so sánh các mức gửi. Chi ngoài dự kiến là khó khăn thường gặp nhất (31,7%). Các hồ sơ là ví dụ minh họa theo nhóm mục tiêu tại Bảng 4.5.</p><p>Nguồn số liệu là Bảng 2.3 và Chương 4. Mẫu thuận tiện chỉ phản ánh nhóm khảo sát, chưa đo tác động của SmartSave đến hành vi thực tế.</p></details>
@@ -300,7 +312,7 @@ let draft;
 function periods(){
  modal('Thu nhập theo giai đoạn',`<p>Thu nhập mặc định là ${money(p.income)}/tháng. Mỗi giai đoạn thay thế mức này, cộng thêm khoản làm thêm mỗi tháng. Đặt tháng đầu bằng tháng cuối để sửa riêng một tháng.</p>
  <form id="schedule">${draft.map((o,i)=>`<div class="period"><div class="row"><b>Giai đoạn ${i+1}</b>${button('removePeriod:'+i,'Xóa','trash','text')}</div>
- <div class="duo">${field('start'+i,'Từ tháng',o.from,{unit:'',min:1,max:600})}${field('end'+i,'Đến tháng',o.to,{unit:'',min:1,max:600})}</div>
+ <div class="duo">${field('start'+i,'Từ tháng',o.from,{unit:'',min:1,max:maxMonths})}${field('end'+i,'Đến tháng',o.to,{unit:'',min:1,max:maxMonths})}</div>
  ${field('salary'+i,'Thu nhập chính',o.income)}${field('extra'+i,'Làm thêm',o.extra)}</div>`).join('')}
  <div class="row">${button('addPeriod','Thêm giai đoạn','plus','text')}${button('applyPeriods','Áp dụng','','primary')}</div></form>`);
  $dialog.querySelectorAll('button').forEach(b=>b.type='button');
@@ -354,12 +366,13 @@ function editMoney(el){
 document.addEventListener('focusin',e=>{
  if(e.target.matches('input[data-money]'))editMoney(e.target);
 });
-// Replace the whole zero even if the user tapped just to its left.
+// Mark only defaults restored by deletion. A user-typed 1 must still allow 12.
+const restoredMinimum=new WeakSet();
 document.addEventListener('beforeinput',e=>{
  const el=e.target;
- if(!e.isComposing&&e.inputType?.startsWith('insert')&&el.matches('input[data-money]')&&el.value==='0'){
-  el.setSelectionRange(0,1);
- }
+ if(e.isComposing||!e.inputType?.startsWith('insert')||!el.matches('input[data-min]'))return;
+ if(el.hasAttribute('data-money')&&el.value==='0')el.setSelectionRange(0,1);
+ if(restoredMinimum.has(el)&&el.value===el.dataset.min)el.select();
 });
 document.addEventListener('focusout',e=>{
  const el=e.target;
@@ -367,7 +380,7 @@ document.addEventListener('focusout',e=>{
  if(el.hasAttribute('data-money')){
   if(validate(el)){el.value=fmt(num(el));return}
  }
- if(!el.value&&validate(el)){el.value='0';return}
+ if(!el.value&&!el.validity.badInput){inputUpdate(el);return}
  if(el.closest('dialog')||validate(el))return;
  const v=el.id==='pay'&&p.mode==='auto'?latest[0].rows[1].suggested:el.id in p?p[el.id]:shock[el.id];
  el.value=el.hasAttribute('data-money')?fmt(v):v;
@@ -376,6 +389,12 @@ document.addEventListener('focusout',e=>{
  message('Đã giữ giá trị trước. Vui lòng nhập từ '+fmt(+el.dataset.min)+' đến '+fmt(+el.dataset.max)+'.');
 });
 function inputUpdate(el){
+ restoredMinimum.delete(el);
+ if(el.type==='number'&&el.hasAttribute('data-min')&&el.value===''&&!el.validity.badInput){
+  el.value=el.dataset.min;
+  restoredMinimum.add(el);
+  if(document.activeElement===el)el.select();
+ }
  if(el.hasAttribute('data-money')){
   editMoney(el);
  }
@@ -397,10 +416,10 @@ function inputUpdate(el){
  }
 }
 document.addEventListener('compositionend',e=>{
- if(e.target.matches('input[data-money]'))inputUpdate(e.target);
+ if(e.target.matches('input[data-min]'))inputUpdate(e.target);
 });
 document.addEventListener('input',e=>{
- if(e.isComposing && e.target.matches('input[data-money]'))return;
+ if(e.isComposing && e.target.matches('input[data-min]'))return;
  const el=e.target;
  if(el.dataset.range){$('#n').value=el.value;inputUpdate($('#n'));return}
  if(el.id==='name'){p.name=el.value;return}
@@ -444,7 +463,7 @@ document.addEventListener('click',e=>{
  case 'choose':p.mode='fixed';p.pay=+arg;pageRender();break;
  case 'periods':draft=structuredClone(p.periods);if(!draft.length)draft.push({from:1,to:1,income:p.income,extra:0});periods();break;
  case 'removePeriod':readDraft();draft.splice(+arg,1);periods();break;
- case 'addPeriod':if(!validAll($dialog))return;readDraft();{const t=Math.min(600,1+Math.max(0,...draft.map(o=>o.to)));draft.push({from:t,to:t,income:p.income,extra:0})}periods();$dialog.scrollTop=$dialog.scrollHeight;break;
+ case 'addPeriod':if(!validAll($dialog))return;readDraft();{const t=Math.min(maxMonths,1+Math.max(0,...draft.map(o=>o.to)));draft.push({from:t,to:t,income:p.income,extra:0})}periods();$dialog.scrollTop=$dialog.scrollHeight;break;
  case 'applyPeriods':if(!validAll($dialog))return;readDraft();for(const [i,o] of draft.entries())if(o.from>o.to||draft.some((other,j)=>i!==j&&o.from<=other.to&&o.to>=other.from)){
  const el=$('#start'+i);el.setCustomValidity('Tháng đầu phải trước hoặc bằng tháng cuối. Các giai đoạn không được trùng tháng.');el.reportValidity();el.setCustomValidity('');return}
  p.periods=draft;$dialog.close();$('#settings').innerHTML=planForm($('#more').open);$('#budget').outerHTML=budgetForm();update();break;
