@@ -55,7 +55,7 @@ function field(key,label,v,opt={}){
   const {unit='₫',min=0,max=unit==='₫'?1e12:100,tip='',range=0,step=1}=opt;
   const text=unit==='₫';
   return `<div class="field"><label for="${key}">${label}</label>
-    <div class="input"><input id="${key}" data-min="${min}" data-max="${max}" ${text?'type="text" inputmode="numeric" placeholder="0" data-money':'type="number" min="'+min+'" max="'+max+'" step="'+step+'" inputmode="'+(step===1?'numeric':'decimal')+'"'} value="${text?(v?fmt(v):''):v}" autocomplete="off"><span>${unit}</span></div>
+    <div class="input"><input id="${key}" data-min="${min}" data-max="${max}" ${text?'type="text" inputmode="numeric" placeholder="0" data-money':'type="number" min="'+min+'" max="'+max+'" step="'+step+'" inputmode="'+(step===1?'numeric':'decimal')+'"'} value="${text?fmt(v):v}" autocomplete="off"><span>${unit}</span></div>
     ${range?`<input type="range" aria-label="${label}" min="${min}" step="1" max="${range}" value="${v}" data-range="${key}" style="--at:${100*(v-min)/(range-min)}%"><div class="ends"><span>${min} tháng</span><span>${range} tháng</span></div>`:''}
     ${tip?`<small>${tip}</small>`:''}</div>`;
 }
@@ -116,7 +116,7 @@ function showBudget(s){
     </div>
     <p>${note}${auto&&gap&&s.hit>p.n?' Với mức gửi gợi ý, dự kiến đạt mục tiêu vào <b>tháng '+s.hit+'</b>.':''}</p>
    </div>`;
- if(auto&&$('#pay')&&document.activeElement!==$('#pay'))$('#pay').value=amount?fmt(amount):'';
+ if(auto&&$('#pay')&&document.activeElement!==$('#pay'))$('#pay').value=fmt(amount);
  $('#modeNote').textContent=({
   auto:'Khoản gửi tự điều chỉnh theo mục tiêu và ngân sách. Sửa số tiền để chuyển sang tự nhập.',
   fixed:'Khoản gửi giữ nguyên khi thu chi thay đổi. Chọn “Dùng gợi ý” để tự điều chỉnh.',
@@ -339,23 +339,33 @@ function validAll(scope){
  el.setCustomValidity('Nhập từ '+fmt(+el.dataset.min)+' đến '+fmt(+el.dataset.max)+(el.step==='0.01'?', tối đa 2 chữ số thập phân.':', dùng số nguyên.'));el.reportValidity();return false;}
  return true
 }
-// Keep native cursor, deletion and undo while editing. Group only on blur.
+// Zero is an actual amount, including while the field is focused.
 function editMoney(el){
- const raw=el.value,digits=raw.replace(/\D/g,'');
- if(raw===digits)return;
- const offset=i=>raw.slice(0,i).replace(/\D/g,'').length;
+ const raw=el.value;
+ const digits=raw.replace(/\D/g,'');
+ const clean=digits.replace(/^0+(?=\d)/,'')||'0';
+ if(raw===clean)return;
+ const removed=digits.length-clean.length;
+ const offset=i=>Math.max(0,raw.slice(0,i).replace(/\D/g,'').length-removed);
  const start=offset(el.selectionStart),end=offset(el.selectionEnd);
- el.value=digits;
+ el.value=clean;
  el.setSelectionRange(start,end);
 }
 document.addEventListener('focusin',e=>{
  if(e.target.matches('input[data-money]'))editMoney(e.target);
 });
+// Replace the whole zero even if the user tapped just to its left.
+document.addEventListener('beforeinput',e=>{
+ const el=e.target;
+ if(!e.isComposing&&e.inputType?.startsWith('insert')&&el.matches('input[data-money]')&&el.value==='0'){
+  el.setSelectionRange(0,1);
+ }
+});
 document.addEventListener('focusout',e=>{
  const el=e.target;
  if(!el.matches('input[data-min]'))return;
  if(el.hasAttribute('data-money')){
-  if(validate(el)){el.value=num(el)?fmt(num(el)):'';return}
+  if(validate(el)){el.value=fmt(num(el));return}
  }
  if(!el.value&&validate(el)){el.value='0';return}
  if(el.closest('dialog')||validate(el))return;
